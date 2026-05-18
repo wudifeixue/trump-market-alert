@@ -1,0 +1,14 @@
+{
+  "name": "trump-market-alert",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Poll Trump public posts, ask Azure OpenAI to classify market urgency, and send Telegram alerts.",
+  "scripts": {
+    "start": "node src/index.js",
+    "once": "node src/index.js --once",
+    "test": "node --test"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
