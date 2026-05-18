@@ -5,7 +5,7 @@ import { buildAnalysisRequest } from "../src/analyzer.js";
 test("buildAnalysisRequest uses Azure Responses input payload", () => {
   const request = buildAnalysisRequest({
     model: "gpt-5.5",
-    maxCompletionTokens: 1024,
+    maxOutputTokens: 1024,
     post: {
       platform: "truth-social",
       authorName: "Donald J. Trump",
@@ -17,8 +17,9 @@ test("buildAnalysisRequest uses Azure Responses input payload", () => {
   });
 
   assert.equal(request.model, "gpt-5.5");
-  assert.equal(request.max_completion_tokens, 1024);
+  assert.equal(request.max_output_tokens, 1024);
   assert.ok(Array.isArray(request.input));
   assert.equal("messages" in request, false);
+  assert.equal("max_completion_tokens" in request, false);
   assert.match(request.input[1].content, /Tariffs on chips/);
 });

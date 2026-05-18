@@ -15,7 +15,7 @@ Do not alert for campaign insults, endorsements, generic slogans, stale reposts,
 Return only valid JSON. Do not wrap it in markdown.
 `;
 
-export function createAnalyzer({ apiKey, responsesUrl, model, maxCompletionTokens }) {
+export function createAnalyzer({ apiKey, responsesUrl, model, maxOutputTokens }) {
   return async function analyzePost(post) {
     const response = await fetch(responsesUrl, {
       method: "POST",
@@ -23,7 +23,7 @@ export function createAnalyzer({ apiKey, responsesUrl, model, maxCompletionToken
         "content-type": "application/json",
         authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify(buildAnalysisRequest({ model, maxCompletionTokens, post })),
+      body: JSON.stringify(buildAnalysisRequest({ model, maxOutputTokens, post })),
     });
 
     const payload = await response.json().catch(() => ({}));
@@ -35,10 +35,10 @@ export function createAnalyzer({ apiKey, responsesUrl, model, maxCompletionToken
   };
 }
 
-export function buildAnalysisRequest({ model, maxCompletionTokens, post }) {
+export function buildAnalysisRequest({ model, maxOutputTokens, post }) {
   return {
     model,
-    max_completion_tokens: maxCompletionTokens,
+    max_output_tokens: maxOutputTokens,
     input: [
       { role: "system", content: SYSTEM_PROMPT },
       {

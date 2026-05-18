@@ -71,9 +71,7 @@ export function loadConfig(argv = process.argv.slice(2)) {
           apiVersion: process.env.AZURE_OPENAI_API_VERSION || "2025-04-01-preview",
         }),
       model: process.env.AZURE_OPENAI_MODEL || "gpt-5.5",
-      maxCompletionTokens: numberEnv("AZURE_OPENAI_MAX_COMPLETION_TOKENS", 16384, {
-        min: 1,
-      }),
+      maxOutputTokens: azureMaxOutputTokens(),
     },
     telegram: {
       enabled: telegramEnabled,
@@ -112,6 +110,13 @@ function requireChannelEnv(name, value, { enabled, dryRun }) {
     throw new Error(`Missing required environment variable for enabled channel: ${name}`);
   }
   return value || "";
+}
+
+function azureMaxOutputTokens() {
+  if (process.env.AZURE_OPENAI_MAX_OUTPUT_TOKENS) {
+    return numberEnv("AZURE_OPENAI_MAX_OUTPUT_TOKENS", 16384, { min: 1 });
+  }
+  return numberEnv("AZURE_OPENAI_MAX_COMPLETION_TOKENS", 16384, { min: 1 });
 }
 
 function buildAzureResponsesUrl({ endpoint, apiVersion }) {
