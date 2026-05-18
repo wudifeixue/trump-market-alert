@@ -23,38 +23,7 @@ export function createAnalyzer({ apiKey, responsesUrl, model, maxCompletionToken
         "content-type": "application/json",
         authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        model,
-        max_completion_tokens: maxCompletionTokens,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: JSON.stringify({
-              task: "Classify this post for urgent US-stock-market alerting.",
-              output_schema: {
-                should_alert: "boolean",
-                market_related: "boolean",
-                useful: "boolean",
-                urgent: "boolean",
-                urgency: "integer 1-10",
-                confidence: "number 0-1",
-                affected_assets: "array of tickers, sectors, commodities, or indexes",
-                thesis_cn: "short Chinese explanation",
-                alert_title_cn: "short Chinese alert title",
-                risk_notes_cn: "short Chinese caveats",
-              },
-              post: {
-                platform: post.platform,
-                author: `${post.authorName} ${post.authorHandle}`,
-                posted_at: post.postedAt,
-                url: post.url,
-                text: post.text,
-              },
-            }),
-          },
-        ],
-      }),
+      body: JSON.stringify(buildAnalysisRequest({ model, maxCompletionTokens, post })),
     });
 
     const payload = await response.json().catch(() => ({}));
@@ -63,6 +32,41 @@ export function createAnalyzer({ apiKey, responsesUrl, model, maxCompletionToken
     }
 
     return normalizeAnalysis(parseJson(extractOutputText(payload)));
+  };
+}
+
+export function buildAnalysisRequest({ model, maxCompletionTokens, post }) {
+  return {
+    model,
+    max_completion_tokens: maxCompletionTokens,
+    input: [
+      { role: "system", content: SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: JSON.stringify({
+          task: "Classify this post for urgent US-stock-market alerting.",
+          output_schema: {
+            should_alert: "boolean",
+            market_related: "boolean",
+            useful: "boolean",
+            urgent: "boolean",
+            urgency: "integer 1-10",
+            confidence: "number 0-1",
+            affected_assets: "array of tickers, sectors, commodities, or indexes",
+            thesis_cn: "short Chinese explanation",
+            alert_title_cn: "short Chinese alert title",
+            risk_notes_cn: "short Chinese caveats",
+          },
+          post: {
+            platform: post.platform,
+            author: `${post.authorName} ${post.authorHandle}`,
+            posted_at: post.postedAt,
+            url: post.url,
+            text: post.text,
+          },
+        }),
+      },
+    ],
   };
 }
 

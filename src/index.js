@@ -49,12 +49,16 @@ async function runCycle() {
   logger.info(`Fetched ${posts.length} posts; ${newPosts.length} new`);
 
   for (const post of newPosts) {
+    let processed = false;
     try {
       await processPost(post, state);
+      processed = true;
     } catch (error) {
       logger.error(`Failed to process ${post.id}:`, error);
     } finally {
-      state.seenIds.push(post.id);
+      if (processed) {
+        state.seenIds.push(post.id);
+      }
       state.initialized = true;
       await saveState(config.stateFile, state);
     }
