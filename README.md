@@ -90,7 +90,10 @@ QQ_KEY=your_qq_bot_key
 - `AZURE_OPENAI_RESPONSES_URL=https://your-resource-name.cognitiveservices.azure.com/openai/responses?api-version=2025-04-01-preview`
 - `AZURE_OPENAI_ENDPOINT=https://your-resource-name.cognitiveservices.azure.com`
 - `AZURE_OPENAI_API_VERSION=2025-04-01-preview`
-- `AZURE_OPENAI_MAX_OUTPUT_TOKENS=16384`
+- `AZURE_OPENAI_MAX_OUTPUT_TOKENS=1024`
+- `AZURE_OPENAI_RETRY_COUNT=3`
+- `AZURE_OPENAI_RETRY_BASE_MS=2000`
+- `ANALYSIS_DELAY_MS=1000`
 - `TELEGRAM_ENABLED=true`
 - `QQ_ENABLED=false`
 - `QQ_API_URL=http://your-qq-bot-host:5555/api/group-message/send`

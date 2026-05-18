@@ -15,23 +15,35 @@ Do not alert for campaign insults, endorsements, generic slogans, stale reposts,
 Return only valid JSON. Do not wrap it in markdown.
 `;
 
-export function createAnalyzer({ apiKey, responsesUrl, model, maxOutputTokens }) {
+export function createAnalyzer({ apiKey, responsesUrl, model, maxOutputTokens, retryCount, retryBaseMs }) {
   return async function analyzePost(post) {
-    const response = await fetch(responsesUrl, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(buildAnalysisRequest({ model, maxOutputTokens, post })),
-    });
+    const body = JSON.stringify(buildAnalysisRequest({ model, maxOutputTokens, post }));
+    let lastError;
 
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(`Azure OpenAI Responses API failed: ${response.status} ${JSON.stringify(payload)}`);
+    for (let attempt = 0; attempt <= retryCount; attempt += 1) {
+      const response = await fetch(responsesUrl, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${apiKey}`,
+        },
+        body,
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (response.ok) {
+        return normalizeAnalysis(parseJson(extractOutputText(payload)));
+      }
+
+      lastError = createAzureError(response, payload);
+      if (response.status !== 429 || attempt >= retryCount) {
+        throw lastError;
+      }
+
+      await sleep(retryDelayMs(response, retryBaseMs, attempt));
     }
 
-    return normalizeAnalysis(parseJson(extractOutputText(payload)));
+    throw lastError;
   };
 }
 
@@ -99,6 +111,26 @@ function parseJson(text) {
     if (!match) throw new Error(`Azure OpenAI did not return JSON: ${text}`);
     return JSON.parse(match[0]);
   }
+}
+
+function createAzureError(response, payload) {
+  const error = new Error(
+    `Azure OpenAI Responses API failed: ${response.status} ${JSON.stringify(payload)}`,
+  );
+  error.status = response.status;
+  error.payload = payload;
+  return error;
+}
+
+function retryDelayMs(response, retryBaseMs, attempt) {
+  const retryAfter = response.headers.get("retry-after");
+  const retryAfterMs = Number(retryAfter) * 1000;
+  if (Number.isFinite(retryAfterMs) && retryAfterMs > 0) return retryAfterMs;
+  return retryBaseMs * 2 ** attempt;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function normalizeAnalysis(value) {

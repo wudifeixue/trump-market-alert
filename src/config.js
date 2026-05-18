@@ -72,6 +72,8 @@ export function loadConfig(argv = process.argv.slice(2)) {
         }),
       model: process.env.AZURE_OPENAI_MODEL || "gpt-5.5",
       maxOutputTokens: azureMaxOutputTokens(),
+      retryCount: numberEnv("AZURE_OPENAI_RETRY_COUNT", 3, { min: 0, max: 10 }),
+      retryBaseMs: numberEnv("AZURE_OPENAI_RETRY_BASE_MS", 2000, { min: 100 }),
     },
     telegram: {
       enabled: telegramEnabled,
@@ -100,6 +102,7 @@ export function loadConfig(argv = process.argv.slice(2)) {
       minConfidence: numberEnv("MIN_CONFIDENCE", 0.65, { min: 0, max: 1 }),
     },
     pollIntervalMs: numberEnv("POLL_INTERVAL_SECONDS", 60, { min: 10 }) * 1000,
+    analysisDelayMs: numberEnv("ANALYSIS_DELAY_MS", 1000, { min: 0 }),
     stateFile: process.env.STATE_FILE || ".state/seen.json",
     logLevel: process.env.LOG_LEVEL || "info",
   };
@@ -114,9 +117,9 @@ function requireChannelEnv(name, value, { enabled, dryRun }) {
 
 function azureMaxOutputTokens() {
   if (process.env.AZURE_OPENAI_MAX_OUTPUT_TOKENS) {
-    return numberEnv("AZURE_OPENAI_MAX_OUTPUT_TOKENS", 16384, { min: 1 });
+    return numberEnv("AZURE_OPENAI_MAX_OUTPUT_TOKENS", 1024, { min: 1 });
   }
-  return numberEnv("AZURE_OPENAI_MAX_COMPLETION_TOKENS", 16384, { min: 1 });
+  return numberEnv("AZURE_OPENAI_MAX_COMPLETION_TOKENS", 1024, { min: 1 });
 }
 
 function buildAzureResponsesUrl({ endpoint, apiVersion }) {

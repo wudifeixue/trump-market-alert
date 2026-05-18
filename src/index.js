@@ -55,12 +55,19 @@ async function runCycle() {
       processed = true;
     } catch (error) {
       logger.error(`Failed to process ${post.id}:`, error);
+      if (error.status === 429) {
+        logger.warn("Azure OpenAI is rate limited; stopping this cycle and retrying later");
+        break;
+      }
     } finally {
       if (processed) {
         state.seenIds.push(post.id);
       }
       state.initialized = true;
       await saveState(config.stateFile, state);
+    }
+    if (config.analysisDelayMs > 0) {
+      await sleep(config.analysisDelayMs);
     }
   }
 }
