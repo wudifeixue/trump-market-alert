@@ -58,3 +58,25 @@ test("sendQQGroupMessage includes configured at user ids", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("formatQQMessage does not include source URLs", () => {
+  const message = formatQQMessage(
+    {
+      postedAt: "2026-05-18T01:31:20.000Z",
+      text: "Tariffs < China & semis",
+      url: "https://example.com/post?id=1&x=2",
+    },
+    {
+      alert_title_cn: "测试",
+      urgency: 8,
+      confidence: 0.7,
+      affected_assets: [],
+      thesis_cn: "测试解读",
+      risk_notes_cn: "",
+      post_cn: "中文转述。",
+    },
+  );
+
+  assert.doesNotMatch(message, /https?:\/\//);
+  assert.doesNotMatch(message, /查看原帖/);
+});

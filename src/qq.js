@@ -43,7 +43,6 @@ export function formatQQMessage(post, analysis) {
     analysis.risk_notes_cn ? `注意: ${analysis.risk_notes_cn}` : "",
     "",
     `特朗普发言中文转述: ${truncate(analysis.post_cn || "未能生成中文转述", 900)}`,
-    post.url ? `查看原帖: ${post.url}` : "",
   ]
     .filter(Boolean)
     .join("\n");
