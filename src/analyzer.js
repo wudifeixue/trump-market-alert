@@ -68,6 +68,7 @@ export function buildAnalysisRequest({ model, maxOutputTokens, post }) {
             thesis_cn: "short Chinese explanation",
             alert_title_cn: "short Chinese alert title",
             risk_notes_cn: "short Chinese caveats",
+            post_cn: "Chinese translation or concise Chinese paraphrase of the post",
           },
           post: {
             platform: post.platform,
@@ -145,6 +146,7 @@ function normalizeAnalysis(value) {
     thesis_cn: String(value.thesis_cn || "").trim(),
     alert_title_cn: String(value.alert_title_cn || "特朗普市场相关发言").trim(),
     risk_notes_cn: String(value.risk_notes_cn || "").trim(),
+    post_cn: String(value.post_cn || "").trim(),
   };
 }
 

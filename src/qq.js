@@ -1,9 +1,10 @@
-export async function sendQQGroupMessage({ apiUrl, groupId, key }, message) {
+export async function sendQQGroupMessage({ apiUrl, groupId, key, userIds = [] }, message) {
   const response = await fetch(apiUrl, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json; charset=utf-8" },
     body: JSON.stringify({
       groupId: normalizeGroupId(groupId),
+      ...(userIds.length > 0 ? { userIds } : {}),
       key,
       message,
     }),
@@ -41,7 +42,7 @@ export function formatQQMessage(post, analysis) {
     `GPT 解读: ${analysis.thesis_cn}`,
     analysis.risk_notes_cn ? `注意: ${analysis.risk_notes_cn}` : "",
     "",
-    `原文: ${truncate(post.text, 900)}`,
+    `特朗普发言中文转述: ${truncate(analysis.post_cn || "未能生成中文转述", 900)}`,
     post.url ? `查看原帖: ${post.url}` : "",
   ]
     .filter(Boolean)

@@ -96,7 +96,11 @@ async function processPost(post, state) {
       logger.warn("DRY_RUN=true; Telegram message not sent:\n" + telegramMessage);
     }
     if (config.qq.enabled) {
-      logger.warn("DRY_RUN=true; QQ message not sent:\n" + qqMessage);
+      const qqLimit = getDailyChannelLimitState(state, "qq", config.qq.dailyLimitTimeZone);
+      logger.warn(
+        `DRY_RUN=true; QQ message not sent (${qqLimit.count}/${config.qq.dailyLimit} today):\n` +
+          qqMessage,
+      );
     }
   } else {
     if (config.telegram.enabled) {
@@ -104,8 +108,18 @@ async function processPost(post, state) {
       logger.info("Telegram alert sent");
     }
     if (config.qq.enabled) {
-      await sendQQGroupMessage(config.qq, qqMessage);
-      logger.info("QQ group alert sent");
+      const qqLimit = getDailyChannelLimitState(state, "qq", config.qq.dailyLimitTimeZone);
+      if (config.qq.dailyLimit > 0 && qqLimit.count >= config.qq.dailyLimit) {
+        logger.warn(
+          `QQ daily limit reached (${qqLimit.count}/${config.qq.dailyLimit} for ${qqLimit.dateKey}); skipping QQ alert`,
+        );
+      } else {
+        await sendQQGroupMessage(config.qq, qqMessage);
+        incrementDailyChannelCount(state, "qq", qqLimit.dateKey);
+        logger.info(
+          `QQ group alert sent (${qqLimit.count + 1}/${config.qq.dailyLimit} for ${qqLimit.dateKey})`,
+        );
+      }
     }
   }
 
@@ -116,6 +130,23 @@ async function processPost(post, state) {
     confidence: analysis.confidence,
     assets: analysis.affected_assets,
   });
+}
+
+function getDailyChannelLimitState(state, channel, timeZone) {
+  const dateKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const count = Number(state.channelCounts?.[channel]?.[dateKey] || 0);
+  return { dateKey, count };
+}
+
+function incrementDailyChannelCount(state, channel, dateKey) {
+  state.channelCounts ||= {};
+  state.channelCounts[channel] ||= {};
+  state.channelCounts[channel][dateKey] = Number(state.channelCounts[channel][dateKey] || 0) + 1;
 }
 
 function sleep(ms) {

@@ -34,7 +34,7 @@ export function formatTelegramMessage(post, analysis) {
     `<b>GPT 解读:</b> ${escapeHtml(analysis.thesis_cn)}`,
     analysis.risk_notes_cn ? `<b>注意:</b> ${escapeHtml(analysis.risk_notes_cn)}` : "",
     "",
-    `<b>原文:</b> ${escapeHtml(truncate(post.text, 900))}`,
+    `<b>特朗普发言中文转述:</b> ${escapeHtml(truncate(analysis.post_cn || "未能生成中文转述", 900))}`,
     post.url ? `\n<a href="${escapeHtml(post.url)}">查看原帖</a>` : "",
   ]
     .filter(Boolean)

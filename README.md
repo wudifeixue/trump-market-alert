@@ -59,6 +59,8 @@ QQ_ENABLED=true
 QQ_API_URL=http://your-qq-bot-host:5555/api/group-message/send
 QQ_GROUP_ID=123456789
 QQ_KEY=your_qq_bot_key
+QQ_AT_USER_IDS=123456,234567
+QQ_DAILY_LIMIT=3
 ```
 
 接口请求体会是：
@@ -66,6 +68,7 @@ QQ_KEY=your_qq_bot_key
 ```json
 {
   "groupId": 123456789,
+  "userIds": [123456, 234567],
   "key": "your_qq_bot_key",
   "message": "告警文本"
 }
@@ -99,6 +102,9 @@ QQ_KEY=your_qq_bot_key
 - `QQ_API_URL=http://your-qq-bot-host:5555/api/group-message/send`
 - `QQ_GROUP_ID=123456789`
 - `QQ_KEY=your_qq_bot_key`
+- `QQ_AT_USER_IDS=123456,234567`
+- `QQ_DAILY_LIMIT=3`
+- `QQ_DAILY_LIMIT_TIME_ZONE=Asia/Shanghai`
 - `DRY_RUN=true`
 - `BACKFILL_ON_START=true`
 - `TRUMP_FEED_PLATFORMS=truth-social,x,facebook,potus-x,potus-facebook`

@@ -31,6 +31,13 @@ function csvEnv(name, fallback) {
     .filter(Boolean);
 }
 
+function intCsvEnv(name, fallback = "") {
+  return csvEnv(name, fallback).map((value) => {
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) ? parsed : value;
+  });
+}
+
 function requireEnv(name, { dryRun = false } = {}) {
   const value = process.env[name];
   if (!value && !dryRun) {
@@ -91,6 +98,9 @@ export function loadConfig(argv = process.argv.slice(2)) {
       apiUrl: requireChannelEnv("QQ_API_URL", qqApiUrl, { enabled: qqEnabled, dryRun }),
       groupId: requireChannelEnv("QQ_GROUP_ID", qqGroupId, { enabled: qqEnabled, dryRun }),
       key: requireChannelEnv("QQ_KEY", qqKey, { enabled: qqEnabled, dryRun }),
+      userIds: intCsvEnv("QQ_AT_USER_IDS"),
+      dailyLimit: numberEnv("QQ_DAILY_LIMIT", 3, { min: 0 }),
+      dailyLimitTimeZone: process.env.QQ_DAILY_LIMIT_TIME_ZONE || "Asia/Shanghai",
     },
     source: {
       apiUrl: process.env.TRUMP_FEED_API_URL || "https://thetrumpfeed.org/api/posts",

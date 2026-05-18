@@ -16,11 +16,13 @@ test("formatTelegramMessage escapes HTML and includes key fields", () => {
       affected_assets: ["SPY", "NVDA"],
       thesis_cn: "可能影响进口成本 & 半导体估值",
       risk_notes_cn: "",
+      post_cn: "特朗普称将对中国半导体相关商品加征关税。",
     },
   );
 
   assert.match(message, /关税 &lt; 半导体/);
   assert.match(message, /SPY, NVDA/);
-  assert.match(message, /Tariffs &lt; China &amp; semis/);
+  assert.match(message, /特朗普称将对中国半导体相关商品加征关税。/);
+  assert.doesNotMatch(message, /Tariffs &lt; China &amp; semis/);
   assert.match(message, /置信度/);
 });
