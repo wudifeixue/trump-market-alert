@@ -116,10 +116,7 @@ function requireChannelEnv(name, value, { enabled, dryRun }) {
 }
 
 function azureMaxOutputTokens() {
-  if (process.env.AZURE_OPENAI_MAX_OUTPUT_TOKENS) {
-    return numberEnv("AZURE_OPENAI_MAX_OUTPUT_TOKENS", 1024, { min: 1 });
-  }
-  return numberEnv("AZURE_OPENAI_MAX_COMPLETION_TOKENS", 1024, { min: 1 });
+  return numberEnv("AZURE_OPENAI_MAX_OUTPUT_TOKENS", 1024, { min: 1 });
 }
 
 function buildAzureResponsesUrl({ endpoint, apiVersion }) {
