@@ -36,12 +36,16 @@ async function runCycle() {
   const state = await loadState(config.stateFile);
   const posts = await fetchTrumpFeedPosts(config.source, logger);
   const seen = new Set(state.seenIds);
-  const newPosts = posts.filter((post) => !seen.has(post.id));
+  const seenContentKeys = new Set(state.seenContentKeys || []);
+  const newPosts = posts.filter(
+    (post) => !seen.has(post.id) && !seenContentKeys.has(post.contentKey),
+  );
 
   if (!state.initialized && !config.backfillOnStart) {
     logger.info(`First run: seeding ${posts.length} visible posts without alerting`);
     state.initialized = true;
     state.seenIds.push(...posts.map((post) => post.id));
+    state.seenContentKeys.push(...posts.map((post) => post.contentKey).filter(Boolean));
     await saveState(config.stateFile, state);
     return;
   }
@@ -62,6 +66,7 @@ async function runCycle() {
     } finally {
       if (processed) {
         state.seenIds.push(post.id);
+        if (post.contentKey) state.seenContentKeys.push(post.contentKey);
       }
       state.initialized = true;
       await saveState(config.stateFile, state);

@@ -8,12 +8,13 @@ export async function loadState(path) {
     return {
       initialized: Boolean(parsed.initialized),
       seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : [],
+      seenContentKeys: Array.isArray(parsed.seenContentKeys) ? parsed.seenContentKeys : [],
       alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
       channelCounts: parsed.channelCounts && typeof parsed.channelCounts === "object" ? parsed.channelCounts : {},
     };
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    return { initialized: false, seenIds: [], alerts: [], channelCounts: {} };
+    return { initialized: false, seenIds: [], seenContentKeys: [], alerts: [], channelCounts: {} };
   }
 }
 
@@ -22,6 +23,7 @@ export async function saveState(path, state) {
   const compact = {
     initialized: state.initialized,
     seenIds: [...new Set(state.seenIds)].slice(-1000),
+    seenContentKeys: [...new Set(state.seenContentKeys || [])].slice(-1000),
     alerts: state.alerts.slice(-200),
     channelCounts: pruneChannelCounts(state.channelCounts || {}),
   };

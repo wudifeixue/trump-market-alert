@@ -104,8 +104,9 @@ export function loadConfig(argv = process.argv.slice(2)) {
     },
     source: {
       apiUrl: process.env.TRUMP_FEED_API_URL || "https://thetrumpfeed.org/api/posts",
-      platforms: csvEnv("TRUMP_FEED_PLATFORMS", "truth-social,x,facebook"),
+      platforms: csvEnv("TRUMP_FEED_PLATFORMS", "truth-social"),
       limit: numberEnv("POST_LIMIT", 15, { min: 1, max: 100 }),
+      dedupeByContent: boolEnv("DEDUPE_BY_CONTENT", true),
     },
     thresholds: {
       minUrgency: numberEnv("MIN_URGENCY", 8, { min: 1, max: 10 }),

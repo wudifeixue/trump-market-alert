@@ -77,7 +77,7 @@ QQ_DAILY_LIMIT=3
 ## 运行逻辑
 
 - 默认来源：`https://thetrumpfeed.org/api/posts`
-- 默认平台：`truth-social,x,facebook`
+- 默认平台：`truth-social`
 - 首次运行默认只记录当前可见帖子，不告警，避免历史消息刷屏。
 - 后续每轮只分析新帖子。
 - 只有 Azure OpenAI 输出 `should_alert=true`，且 `urgency >= MIN_URGENCY`、`confidence >= MIN_CONFIDENCE` 才发 Telegram。
@@ -107,7 +107,8 @@ QQ_DAILY_LIMIT=3
 - `QQ_DAILY_LIMIT_TIME_ZONE=Asia/Shanghai`
 - `DRY_RUN=true`
 - `BACKFILL_ON_START=true`
-- `TRUMP_FEED_PLATFORMS=truth-social,x,facebook,potus-x,potus-facebook`
+- `TRUMP_FEED_PLATFORMS=truth-social`
+- `DEDUPE_BY_CONTENT=true`
 
 ## 长期运行
 
