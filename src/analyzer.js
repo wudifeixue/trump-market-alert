@@ -123,6 +123,10 @@ function createAzureError(response, payload) {
   return error;
 }
 
+export function isContentFilterError(error) {
+  return error?.payload?.error?.code === "content_filter";
+}
+
 function retryDelayMs(response, retryBaseMs, attempt) {
   const retryAfter = response.headers.get("retry-after");
   const retryAfterMs = Number(retryAfter) * 1000;

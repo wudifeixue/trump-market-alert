@@ -1,4 +1,4 @@
-import { createAnalyzer } from "./analyzer.js";
+import { createAnalyzer, isContentFilterError } from "./analyzer.js";
 import { loadConfig } from "./config.js";
 import { createLogger } from "./logger.js";
 import { formatQQMessage, sendQQGroupMessage } from "./qq.js";
@@ -58,10 +58,15 @@ async function runCycle() {
       await processPost(post, state);
       processed = true;
     } catch (error) {
-      logger.error(`Failed to process ${post.id}:`, error);
-      if (error.status === 429) {
-        logger.warn("Azure OpenAI is rate limited; stopping this cycle and retrying later");
-        break;
+      if (isContentFilterError(error)) {
+        logger.warn(`Azure content filter skipped ${post.id}; marking it as seen`);
+        processed = true;
+      } else {
+        logger.error(`Failed to process ${post.id}:`, error);
+        if (error.status === 429) {
+          logger.warn("Azure OpenAI is rate limited; stopping this cycle and retrying later");
+          break;
+        }
       }
     } finally {
       if (processed) {
